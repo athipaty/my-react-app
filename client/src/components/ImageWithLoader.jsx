@@ -44,6 +44,7 @@ export default function ImageWithLoader({
           src={src}
           alt={alt}
           loading={loading}
+          decoding="async"
           onLoad={() => setLoaded(true)}
           onError={() => setError(true)}
           className={`
