@@ -10,6 +10,7 @@ export default function FullImageModal({ src, onClose }) {
         <ImageWithLoader
           src={src}
           alt="Full"
+          loading="eager"
           wrapperClass="max-w-[95vw] max-h-[90vh]"
           imgClass="object-contain"
         />
