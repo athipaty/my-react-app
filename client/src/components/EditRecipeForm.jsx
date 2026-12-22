@@ -183,8 +183,8 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
           <tr className="bg-gray-100 dark:bg-gray-700 text-xs">
             <th className="px-2 py-2 border dark:border-gray-600 text-left w-14 dark:text-gray-200">Img</th>
             <th className="px-2 py-2 border dark:border-gray-600 text-left dark:text-gray-200">Ingredient</th>
-            <th className="px-2 py-2 border dark:border-gray-600 text-center w-16 dark:text-gray-200">Qty</th>
-            <th className="px-2 py-2 border dark:border-gray-600 text-center w-10 dark:text-gray-200">Unit</th>
+            <th className="px-2 py-2 border dark:border-gray-600 text-center w-20 dark:text-gray-200">Qty</th>
+            <th className="px-2 py-2 border dark:border-gray-600 text-center w-14 dark:text-gray-200">Unit</th>
             <th className="px-2 py-2 border dark:border-gray-600 w-6"></th>
           </tr>
         </thead>

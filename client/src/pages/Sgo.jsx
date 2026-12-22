@@ -4,6 +4,7 @@ import SearchBar from "../components/SearchBar";
 import RecipeDetail from "../components/RecipeDetail";
 import FullImageModal from "../components/FullImageModal";
 import ImageWithLoader from "../components/ImageWithLoader";
+import BottomNav from "../components/BottomNav";
 import DrawerMenu from "../components/DrawerMenu";
 
 import { fmt, valid, strip0 } from "../utils/format";
@@ -22,6 +23,8 @@ const CountStockLayout = lazy(() => import("../components/CountStockLayout"));
 const LocationCountList = lazy(() => import("../components/LocationCountList"));
 const UsageStats = lazy(() => import("../components/UsageStats"));
 const PriceList = lazy(() => import("../components/PriceList"));
+
+const VIEW_TITLES = { prices: "Monthly Stock", priceList: "Price List", usage: "Usage" };
 
 export default function Sgo() {
   const { theme, toggleTheme } = useTheme();
@@ -444,25 +447,21 @@ export default function Sgo() {
     return countedByName;
   }, [locationStock]);
 
+  const editing = currentView === "recipes" && (addMode || (editMode && !!selectedRecipe));
+
   /* ---------------------- render ---------------------- */
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-2 pb-14 flex flex-col items-center overflow-x-hidden">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-2 pb-24 flex flex-col items-center overflow-x-hidden">
       <div className="max-w-md w-full">
         <SearchBar
           query={query}
-          placeholder={
-            currentView === "prices"
-              ? "Search monthly stock..."
-              : "Search recipes..."
-          }
+          placeholder="Search recipes..."
+          title={editing ? (addMode ? "New recipe" : "Edit recipe") : VIEW_TITLES[currentView]}
           showBack={currentView === "recipes" && !!selectedRecipe && !editMode && !addMode}
           onBack={goBack}
           onChange={(v) => {
             setQuery(v);
-            if (currentView === "recipes") {
-              setSelectedRecipe(null);
-              setEditMode(false);
-            }
+            setSelectedRecipe(null);
           }}
           onMenu={() => setShowDrawer(true)}
           onEdit={currentView === "recipes" && selectedRecipe && recipesFresh && !editMode && !addMode ? () => setEditMode(true) : undefined}
@@ -564,7 +563,7 @@ export default function Sgo() {
                 className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-colors ${
                   recipeTab === tab.key
                     ? "bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700"
-                    : "bg-white text-gray-400 border-gray-300 dark:bg-gray-800 dark:text-gray-500 dark:border-gray-700"
+                    : "bg-white text-gray-600 border-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
                 }`}
               >
                 {tab.label}
@@ -591,23 +590,20 @@ export default function Sgo() {
                     style={{ animationDelay: `${Math.min(i, 6) * 10}ms` }}
                     onClick={() => openRecipe(recipe)}
                   >
-                    {recipe.image ? (
-                      <ImageWithLoader
-                        src={recipe.image}
-                        alt={recipe.name}
-                        wrapperClass="w-full aspect-square"
-                        imgClass="w-full h-full object-cover"
-                        loading={i < 12 ? "eager" : "lazy"}
-                        rounded="rounded-none"
-                      />
-                    ) : (
-                      <div className="w-full aspect-square bg-gray-100 dark:bg-gray-700 flex items-center justify-center">
-                        <span className="text-[10px] text-gray-400 dark:text-gray-500 text-center px-1 leading-tight">
-                          Image not available
-                        </span>
-                      </div>
+                    <ImageWithLoader
+                      src={recipe.image}
+                      alt={recipe.name}
+                      wrapperClass="w-full aspect-square"
+                      imgClass="w-full h-full object-cover"
+                      loading={i < 12 ? "eager" : "lazy"}
+                      rounded="rounded-none"
+                    />
+                    {recipeTab === "sale" && recipe.active === false && (
+                      <span className="absolute top-1 right-1 rounded bg-gray-900/75 text-white text-[11px] font-semibold px-1.5 py-0.5">
+                        Off menu
+                      </span>
                     )}
-                    <span className="text-[11px] text-gray-700 dark:text-gray-300 font-medium text-center px-1 py-1 leading-tight line-clamp-2">
+                    <span className="text-[13px] text-gray-800 dark:text-gray-200 font-medium text-center px-1 py-1 leading-tight line-clamp-2">
                       {recipe.name}
                     </span>
                   </div>
@@ -685,9 +681,20 @@ export default function Sgo() {
         onToggleTheme={toggleTheme}
       />
 
-      <footer className="fixed bottom-0 inset-x-0 border-t dark:border-gray-700 bg-white/90 dark:bg-gray-800/90 py-3 text-center text-sm text-gray-600 dark:text-gray-400">
-        Powered by <strong>TingTong</strong>
-      </footer>
+      {/* hidden while editing, so a stray tap can't throw away unsaved changes */}
+      {!editing && (
+        <BottomNav
+          currentView={currentView}
+          onNavigate={(view) => {
+            if (view === "recipes" && currentView === "recipes") {
+              setSelectedRecipe(null);
+              setHistory([]);
+              pendingScroll.current = 0;
+            }
+            navigateTo(view);
+          }}
+        />
+      )}
     </div>
   );
 }

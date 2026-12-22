@@ -82,7 +82,7 @@ export default function IngredientEditModal({ ingredient, onSave, onCancel }) {
         {/* Price & package */}
         <div className="flex gap-3">
           <div className="flex-1">
-            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Price (฿)</label>
+            <label className="text-xs text-gray-500 dark:text-gray-400 mb-1 block">Price ($)</label>
             <input
               type="number"
               value={draft.price}

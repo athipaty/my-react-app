@@ -82,8 +82,8 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-gray-700 dark:text-gray-200">{item.name}</span>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
+                <span className="text-[15px] text-gray-800 dark:text-gray-200">{item.name}</span>
+                <p className="text-[13px] text-gray-600 dark:text-gray-400">
                   {item.weight.value > 0 ? `${item.weight.value} ${item.weight.unit} / pack` : "no package size set"}
                 </p>
                 {item.usedIn.length > 0 && (
@@ -97,7 +97,7 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
                           e.stopPropagation();
                           onOpenRecipe?.(r);
                         }}
-                        className="text-[10px] text-blue-600 dark:text-blue-400 underline px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
+                        className="text-xs text-blue-700 dark:text-blue-400 underline px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                       >
                         {r.name}
                       </span>
@@ -107,13 +107,13 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
               </div>
             </button>
             <span
-              className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-lg border border-dashed ${
+              className={`shrink-0 text-sm font-medium px-2.5 py-1 rounded-lg border border-dashed ${
                 item.price > 0
                   ? "border-green-300 dark:border-green-700 text-green-600 dark:text-green-400"
-                  : "border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500"
+                  : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400"
               }`}
             >
-              {item.price > 0 ? `฿${item.price}` : "— price"}
+              {item.price > 0 ? `$${item.price}` : "— price"}
             </span>
           </div>
         ))}

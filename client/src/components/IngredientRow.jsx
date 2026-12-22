@@ -49,18 +49,19 @@ export default function IngredientRow({
         <div className="flex flex-col items-end gap-[2px]">
           <div className="flex items-center gap-1">
             <input
-              className="border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 w-14 px-1 py-[2px]
-                   text-sm text-center rounded focus:ring-1 focus:ring-green-400"
+              className="border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 w-16 px-1 py-1
+                   text-base text-center rounded focus:ring-1 focus:ring-green-400"
               value={value}
+              inputMode="decimal"
               onChange={(e) => onChange(e.target.value)}
               onBlur={onBlur}
             />
-            <span className="text-xs text-gray-500 dark:text-gray-400">{unit}</span>
+            <span className="text-sm text-gray-600 dark:text-gray-400">{unit}</span>
           </div>
 
           <span
-            className={`text-[11px] ${
-              price > 0 ? "text-green-700 dark:text-green-400" : "text-gray-400 dark:text-gray-500"
+            className={`text-[13px] ${
+              price > 0 ? "text-green-700 dark:text-green-400" : "text-gray-600 dark:text-gray-400"
             }`}
           >
             ${price.toFixed(2)}

@@ -23,7 +23,7 @@ function QtyEditor({ item, onSave }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter") commit(); if (e.key === "Escape") onSave(null); }}
-        className="w-16 text-xs border border-green-400 dark:bg-gray-700 dark:text-gray-100 rounded px-1.5 py-0.5 text-center focus:outline-none"
+        className="w-16 text-base border border-green-400 dark:bg-gray-700 dark:text-gray-100 rounded px-1.5 py-0.5 text-center focus:outline-none"
       />
       <select
         value={unit}
@@ -32,7 +32,7 @@ function QtyEditor({ item, onSave }) {
       >
         {UNITS.map((u) => <option key={u}>{u}</option>)}
       </select>
-      <button onClick={commit} className="text-xs text-green-600 font-semibold px-1">✓</button>
+      <button onClick={commit} aria-label="Save" className="text-xl leading-none text-green-700 dark:text-green-400 font-semibold px-2 py-1">✓</button>
     </div>
   );
 }
@@ -98,8 +98,8 @@ export default function MonthlyStockList({ items = [], onSaveItem, onCountStock,
               return (
                 <div key={key} className={`flex items-center gap-3 px-3 py-2 ${j !== 0 ? "border-t border-gray-50 dark:border-gray-700" : ""}`}>
                   <div className="flex-1 min-w-0">
-                    <span className="text-sm text-gray-700 dark:text-gray-200">{item.name}</span>
-                    <p className="text-xs text-gray-400 dark:text-gray-500">{item.unit}</p>
+                    <span className="text-[15px] text-gray-800 dark:text-gray-200">{item.name}</span>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400">{item.unit}</p>
                   </div>
 
                   {isEditing ? (
@@ -108,10 +108,10 @@ export default function MonthlyStockList({ items = [], onSaveItem, onCountStock,
                     <button
                       onClick={() => setEditingKey(key)}
                       title={hasCountedQty ? "From Count Stock — tap to set an order qty" : undefined}
-                      className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-lg border border-dashed transition-colors min-w-[52px] text-center ${
+                      className={`shrink-0 text-sm font-medium px-2.5 py-1 rounded-lg border border-dashed transition-colors min-w-[52px] text-center ${
                         hasCountedQty
                           ? "border-green-300 dark:border-green-700 text-green-600 dark:text-green-400 hover:border-green-500"
-                          : "border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:border-green-400 hover:text-green-600 dark:hover:text-green-400"
+                          : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-green-400 hover:text-green-600 dark:hover:text-green-400"
                       }`}
                     >
                       {hasOrderQty ? `${item.qty} ${item.unit}` : hasCountedQty ? `${countedTotal} ${countedUnit}` : "— qty"}
