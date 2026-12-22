@@ -53,7 +53,7 @@ function AddItemForm({ location, onAdd, onCancel, knownNames = [], knownUnits = 
   };
 
   return (
-    <div className="flex items-center gap-2 px-3 py-2 bg-green-50 dark:bg-green-900/20">
+    <div className="flex flex-wrap items-center gap-2 px-3 py-3 bg-green-50 dark:bg-green-900/20">
       <input
         ref={nameRef}
         value={name}
@@ -62,7 +62,7 @@ function AddItemForm({ location, onAdd, onCancel, knownNames = [], knownUnits = 
         placeholder="Item name"
         autoComplete="off"
         list="known-location-item-names"
-        className="flex-1 min-w-0 text-sm border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-green-400"
+        className="w-full h-11 text-base border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-green-400"
       />
       <datalist id="known-location-item-names">
         {knownNames.map((n) => <option key={n} value={n} />)}
@@ -72,17 +72,17 @@ function AddItemForm({ location, onAdd, onCancel, knownNames = [], knownUnits = 
         value={qty}
         onChange={(e) => setQty(e.target.value)}
         placeholder="Qty"
-        className="w-16 text-xs border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded px-1.5 py-1 text-center focus:outline-none"
+        className="flex-1 min-w-0 h-11 text-base border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded px-1.5 py-1 text-center focus:outline-none"
       />
       <select
         value={unit}
         onChange={(e) => setUnit(e.target.value)}
-        className="text-xs border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded px-1 py-1 focus:outline-none"
+        className="text-xs border border-gray-200 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 rounded h-11 px-2 text-sm focus:outline-none"
       >
         {UNITS.map((u) => <option key={u}>{u}</option>)}
       </select>
-      <button onClick={submit} className="text-xs bg-green-500 text-white font-semibold px-2 py-1 rounded">Add</button>
-      <button onClick={onCancel} className="text-xs text-gray-400 dark:text-gray-500 px-1">✕</button>
+      <button onClick={submit} className="h-11 text-sm bg-green-700 text-white font-semibold px-4 rounded-lg">Add</button>
+      <button onClick={onCancel} aria-label="Cancel" className="w-10 h-11 text-gray-600 dark:text-gray-400">✕</button>
     </div>
   );
 }
@@ -214,7 +214,7 @@ export default function LocationCountList({ location, items = [], onBack, onSave
       <div className="flex items-center gap-2 mb-3">
         <button
           onClick={onBack}
-          className="text-sm text-gray-500 dark:text-gray-400 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded"
+          className="text-sm font-semibold text-gray-700 dark:text-gray-300 px-3 h-11 border border-gray-300 dark:border-gray-600 rounded"
         >
           ← Back
         </button>
@@ -246,7 +246,7 @@ export default function LocationCountList({ location, items = [], onBack, onSave
       )}
 
       {items.length > 1 && !pendingReorder && (
-        <p className="text-xs text-gray-400 dark:text-gray-500 mb-2 px-1">Drag ⠿ to reorder</p>
+        <p className="text-xs text-gray-600 dark:text-gray-400 mb-2 px-1">Drag ⠿ to reorder</p>
       )}
 
       <div className="bg-white dark:bg-gray-800 border border-green-200 dark:border-green-800 rounded-xl overflow-hidden">
@@ -262,7 +262,7 @@ export default function LocationCountList({ location, items = [], onBack, onSave
               <button
                 onPointerDown={handlePointerDown(item._id)}
                 disabled={!!pendingReorder}
-                className="shrink-0 text-gray-300 dark:text-gray-600 cursor-grab active:cursor-grabbing text-lg leading-none px-1 touch-none select-none disabled:opacity-40 disabled:cursor-not-allowed"
+                className="shrink-0 text-gray-500 dark:text-gray-400 cursor-grab active:cursor-grabbing text-xl leading-none w-9 h-10 -ml-2 touch-none select-none disabled:opacity-40 disabled:cursor-not-allowed"
                 aria-label="Drag to reorder"
               >
                 ⠿
@@ -284,7 +284,8 @@ export default function LocationCountList({ location, items = [], onBack, onSave
                   </button>
                   <button
                     onClick={() => setConfirmDeleteId(item._id)}
-                    className="text-red-400 hover:text-red-600 text-lg leading-none shrink-0"
+                    aria-label={`Delete ${item.name}`}
+                    className="w-9 h-10 -mr-2 text-red-600 dark:text-red-400 text-2xl leading-none shrink-0"
                   >
                     ×
                   </button>
@@ -295,7 +296,7 @@ export default function LocationCountList({ location, items = [], onBack, onSave
         })}
 
         {items.length === 0 && !adding && (
-          <p className="text-center text-gray-400 dark:text-gray-500 text-sm py-6">No items counted here yet</p>
+          <p className="text-center text-gray-600 dark:text-gray-400 text-sm py-6">No items counted here yet</p>
         )}
 
         {adding ? (
@@ -309,7 +310,7 @@ export default function LocationCountList({ location, items = [], onBack, onSave
         ) : (
           <button
             onClick={() => setAdding(true)}
-            className="w-full border-t border-gray-50 dark:border-gray-700 text-green-600 dark:text-green-400 text-sm font-medium py-2.5 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
+            className="w-full border-t border-gray-50 dark:border-gray-700 text-green-600 dark:text-green-400 text-sm font-semibold py-3.5 hover:bg-green-50 dark:hover:bg-green-900/20 transition-colors"
           >
             + Add Item
           </button>

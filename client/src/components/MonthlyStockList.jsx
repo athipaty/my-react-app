@@ -61,7 +61,7 @@ export default function MonthlyStockList({ items = [], onSaveItem, onCountStock,
       {onCountStock && (
         <button
           onClick={onCountStock}
-          className="w-full mb-3 flex items-center justify-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold text-sm py-2.5 rounded-lg transition-colors"
+          className="w-full mb-3 flex items-center justify-center gap-2 bg-green-700 hover:bg-green-800 text-white font-semibold text-base h-12 rounded-lg transition-colors"
         >
           📦 Count Stock
         </button>
@@ -71,11 +71,11 @@ export default function MonthlyStockList({ items = [], onSaveItem, onCountStock,
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search monthly stock..."
-        className="w-full mb-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-400"
+        className="w-full mb-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 h-11 text-base focus:outline-none focus:ring-1 focus:ring-green-400"
       />
 
       {groups.length === 0 && (
-        <p className="text-center text-gray-400 dark:text-gray-500 text-sm py-16">
+        <p className="text-center text-gray-600 dark:text-gray-400 text-sm py-16">
           {query ? `No items found for "${query}"` : "Loading monthly stock..."}
         </p>
       )}
@@ -114,7 +114,7 @@ export default function MonthlyStockList({ items = [], onSaveItem, onCountStock,
                           : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400 hover:border-green-400 hover:text-green-600 dark:hover:text-green-400"
                       }`}
                     >
-                      {hasOrderQty ? `${item.qty} ${item.unit}` : hasCountedQty ? `${countedTotal} ${countedUnit}` : "— qty"}
+                      {hasOrderQty ? `${item.qty} ${item.unit}` : hasCountedQty ? `${countedTotal} ${countedUnit}` : "Add qty"}
                     </button>
                   )}
                 </div>

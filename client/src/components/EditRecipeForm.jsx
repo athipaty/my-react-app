@@ -98,6 +98,13 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
     }
   };
 
+  const initialDraft = useRef(draft);
+  const handleCancel = () => {
+    const changed = JSON.stringify(draft) !== JSON.stringify(initialDraft.current);
+    if (changed && !window.confirm("Discard your changes?")) return;
+    onCancel();
+  };
+
   const busy = status !== "";
   const btnLabel = status === "saving"
     ? "Saving..."
@@ -108,11 +115,11 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
   return (
     <div className="pb-6">
       {/* Header row */}
-      <div className="flex items-center gap-2 mb-3">
+      <div className="sticky top-0 z-30 -mx-2 px-2 py-2 flex items-center gap-2 mb-3 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
         <button
-          onClick={onCancel}
+          onClick={handleCancel}
           disabled={busy}
-          className="text-sm text-gray-500 dark:text-gray-400 px-3 py-1 rounded border border-gray-300 dark:border-gray-600 disabled:opacity-40"
+          className="text-sm font-semibold text-gray-700 dark:text-gray-300 px-3 h-11 rounded-lg border border-gray-300 dark:border-gray-600 disabled:opacity-40"
         >
           Cancel
         </button>
@@ -125,7 +132,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
         <button
           onClick={handleSave}
           disabled={busy}
-          className="text-sm bg-green-500 text-white px-3 py-1 rounded disabled:opacity-50"
+          className="text-sm font-semibold bg-green-700 text-white px-4 h-11 rounded-lg disabled:opacity-50"
         >
           {btnLabel}
         </button>
@@ -140,7 +147,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
             className="w-full h-48 object-cover rounded-lg"
           />
         ) : (
-          <div className="w-full h-48 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center text-gray-400 dark:text-gray-500 text-sm">
+          <div className="w-full h-48 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center text-gray-600 dark:text-gray-400 text-sm">
             No image
           </div>
         )}
@@ -169,7 +176,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
             className={`flex-1 py-2 rounded-lg text-sm font-semibold border transition-colors ${
               draft.type === opt.key
                 ? "bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700"
-                : "bg-white text-gray-400 border-gray-300 dark:bg-gray-800 dark:text-gray-500 dark:border-gray-700"
+                : "bg-white text-gray-600 border-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
             }`}
           >
             {opt.label}
@@ -185,7 +192,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
             <th className="px-2 py-2 border dark:border-gray-600 text-left dark:text-gray-200">Ingredient</th>
             <th className="px-2 py-2 border dark:border-gray-600 text-center w-20 dark:text-gray-200">Qty</th>
             <th className="px-2 py-2 border dark:border-gray-600 text-center w-14 dark:text-gray-200">Unit</th>
-            <th className="px-2 py-2 border dark:border-gray-600 w-6"></th>
+            <th className="px-2 py-2 border dark:border-gray-600 w-10"></th>
           </tr>
         </thead>
         <tbody>
@@ -254,10 +261,11 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
               </td>
 
               {/* Delete */}
-              <td className="border dark:border-gray-600 px-1 py-1 text-center">
+              <td className="border dark:border-gray-600 text-center">
                 <button
                   onClick={() => removeIng(i)}
-                  className="text-red-400 hover:text-red-600 text-xl leading-none"
+                  aria-label={`Remove ${ing.item || "ingredient"}`}
+                  className="w-10 h-11 text-red-600 dark:text-red-400 text-2xl leading-none"
                 >
                   ×
                 </button>
@@ -273,7 +281,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
 
       <button
         onClick={addIng}
-        className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500 py-2 rounded-lg text-sm hover:border-gray-400 hover:text-gray-500 dark:hover:border-gray-500 dark:hover:text-gray-400 mb-3 transition-colors"
+        className="w-full border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 py-3 rounded-lg text-sm font-semibold hover:border-gray-400 hover:text-gray-500 dark:hover:border-gray-500 dark:hover:text-gray-400 mb-3 transition-colors"
       >
         + Add Ingredient
       </button>
@@ -285,7 +293,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
           value={draft.method || ""}
           onChange={(e) => updateField("method", e.target.value)}
           rows={6}
-          className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded px-2 py-1 text-sm text-gray-700 dark:text-gray-200 resize-y focus:outline-none focus:ring-1 focus:ring-green-400"
+          className="w-full border border-gray-300 dark:border-gray-600 dark:bg-gray-700 rounded px-2 py-1 text-base text-gray-800 dark:text-gray-200 resize-y focus:outline-none focus:ring-1 focus:ring-green-400"
         />
       </div>
     </div>

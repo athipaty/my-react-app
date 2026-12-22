@@ -20,7 +20,7 @@ function LocationBox({ label, className = "", onClick }) {
 export default function CountStockLayout({ onSelectLocation }) {
   return (
     <div className="animate-fade-slide-in">
-      <p className="text-center text-xs text-gray-400 dark:text-gray-500 mb-3">Tap a location to count stock there</p>
+      <p className="text-center text-xs text-gray-600 dark:text-gray-400 mb-3">Tap a location to count stock there</p>
       <div className="border-2 border-gray-400 dark:border-gray-500 rounded-xl p-3 flex gap-3" style={{ height: 420 }}>
         <div className="flex-1 flex flex-col gap-3">
           <LocationBox
@@ -40,7 +40,7 @@ export default function CountStockLayout({ onSelectLocation }) {
           />
         </div>
         <div className="w-24 flex flex-col gap-1.5">
-          <p className="text-center text-[10px] text-gray-400 dark:text-gray-500 -mb-0.5">Rack #1</p>
+          <p className="text-center text-[10px] text-gray-600 dark:text-gray-400 -mb-0.5">Rack #1</p>
           {RACK1_LEVELS.map((location, i) => (
             <LocationBox
               key={location}

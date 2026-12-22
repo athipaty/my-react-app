@@ -451,12 +451,12 @@ export default function Sgo() {
 
   /* ---------------------- render ---------------------- */
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-2 pb-24 flex flex-col items-center overflow-x-hidden">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-2 pb-24 flex flex-col items-center overflow-x-clip">
       <div className="max-w-md w-full">
         <SearchBar
           query={query}
           placeholder="Search recipes..."
-          title={editing ? (addMode ? "New recipe" : "Edit recipe") : VIEW_TITLES[currentView]}
+          title={editing ? (addMode ? "New recipe" : "Edit recipe") : currentView === "prices" && countStockMode !== null ? "Count Stock" : VIEW_TITLES[currentView]}
           showBack={currentView === "recipes" && !!selectedRecipe && !editMode && !addMode}
           onBack={goBack}
           onChange={(v) => {
@@ -470,7 +470,7 @@ export default function Sgo() {
 
         {/* Monthly stock order sheet view */}
         {currentView === "prices" && countStockMode === null && (
-          <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+          <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
             <MonthlyStockList
               items={monthlyStock}
               onSaveItem={onSaveMonthlyStockItem}
@@ -482,15 +482,14 @@ export default function Sgo() {
 
         {/* Count Stock — location layout */}
         {currentView === "prices" && countStockMode === "layout" && (
-          <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+          <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
             <div className="flex items-center gap-2 mb-3">
               <button
                 onClick={() => setCountStockMode(null)}
-                className="text-sm text-gray-500 dark:text-gray-400 px-3 py-1 border border-gray-300 dark:border-gray-600 rounded"
+                className="text-sm font-semibold text-gray-700 dark:text-gray-300 px-3 h-11 border border-gray-300 dark:border-gray-600 rounded"
               >
                 ← Back
               </button>
-              <span className="text-sm font-semibold text-green-700 dark:text-green-400 uppercase tracking-wide">Count Stock</span>
             </div>
             <CountStockLayout onSelectLocation={(loc) => setCountStockMode(loc)} />
           </Suspense>
@@ -498,7 +497,7 @@ export default function Sgo() {
 
         {/* Count Stock — per-location item list */}
         {currentView === "prices" && countStockMode !== null && countStockMode !== "layout" && (
-          <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+          <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
             <LocationCountList
               location={countStockMode}
               items={locationStock.filter((i) => i.location === countStockMode)}
@@ -517,7 +516,7 @@ export default function Sgo() {
 
         {/* Price list view — per-ingredient price/weight/unit, editable */}
         {currentView === "priceList" && (
-          <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+          <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
             <PriceList
               names={knownNames}
               overrides={ingredientOverrides}
@@ -531,14 +530,14 @@ export default function Sgo() {
 
         {/* Usage stats view */}
         {currentView === "usage" && (
-          <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+          <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
             <UsageStats />
           </Suspense>
         )}
 
         {/* Add new recipe form */}
         {currentView === "recipes" && addMode && (
-          <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+          <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
             <EditRecipeForm
               recipe={{ name: "", image: "", ingredients: [], method: "", type: recipeTab }}
               onSave={saveRecipe}
@@ -578,7 +577,7 @@ export default function Sgo() {
             className="animate-slide-in-right"
           >
             {loading ? (
-              <p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">
+              <p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">
                 Loading recipes...
               </p>
             ) : visibleRecipes.length > 0 ? (
@@ -610,7 +609,7 @@ export default function Sgo() {
                 ))}
               </div>
             ) : (
-              <p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">
+              <p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">
                 {query
                   ? `No recipes found for "${query}"`
                   : `No ${recipeTab === "sale" ? "menu" : "staff meal"} recipes yet`}
@@ -626,7 +625,7 @@ export default function Sgo() {
             className="animate-slide-in-right"
           >
             {editMode ? (
-              <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
+              <Suspense fallback={<p className="text-center text-gray-600 dark:text-gray-400 text-sm mt-10">Loading...</p>}>
                 <EditRecipeForm
                   recipe={selectedRecipe}
                   onSave={saveRecipe}
