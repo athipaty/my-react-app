@@ -1,4 +1,4 @@
-import axios from "axios";
+import { shrinkImage } from "./utils/shrinkImage";
 
 const BASE =
   process.env.REACT_APP_API_URL ||
@@ -6,7 +6,28 @@ const BASE =
     ? "https://center-kitchen-backend.onrender.com"
     : "http://localhost:5000");
 
-const api = axios.create({ baseURL: BASE });
+async function request(method, path, body) {
+  const isForm = body instanceof FormData;
+  const res = await fetch(BASE + path, {
+    method,
+    headers: body !== undefined && !isForm ? { "Content-Type": "application/json" } : undefined,
+    body: body === undefined || isForm ? body : JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || data === null) {
+    const err = new Error(`Request failed with status code ${res.status}`);
+    err.response = { status: res.status, data };
+    throw err;
+  }
+  return { data };
+}
+
+const api = {
+  get: (path) => request("GET", path),
+  post: (path, body) => request("POST", path, body),
+  put: (path, body) => request("PUT", path, body),
+  delete: (path) => request("DELETE", path),
+};
 
 export async function fetchRecipes() {
   const { data } = await api.get("/api/recipes");
@@ -95,7 +116,7 @@ export async function fetchVisitStats() {
 
 export async function uploadImage(file) {
   const form = new FormData();
-  form.append("image", file);
+  form.append("image", await shrinkImage(file));
   const { data } = await api.post("/api/recipes/upload-image", form);
   return data.url;
 }

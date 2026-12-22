@@ -12,21 +12,12 @@
   to   { opacity: 1; transform: translateX(0); }
 }
 
-@keyframes slideOutLeft {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(-40px); }
-}
-
 .animate-fade-slide-in {
-  animation: fadeSlideIn 0.3s ease both;
+  animation: fadeSlideIn 0.15s ease both;
 }
 
 .animate-slide-in-right {
-  animation: slideInRight 0.3s ease both;
-}
-
-.animate-slide-out-left {
-  animation: slideOutLeft 0.25s ease both;
+  animation: slideInRight 0.15s ease both;
 }
 
 .grid-card-pop {
@@ -54,13 +45,4 @@
 
 .animate-scale-up {
   animation: scaleUp 0.25s ease both;
-}
-
-@keyframes slideOutRight {
-  from { opacity: 1; transform: translateX(0); }
-  to   { opacity: 0; transform: translateX(40px); }
-}
-
-.animate-slide-out-right {
-  animation: slideOutRight 0.25s ease both;
 }
