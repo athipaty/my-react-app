@@ -31,6 +31,7 @@ export default function SearchBar({
   onEdit,
   onAdd,
   onMenu,
+  title,
 }) {
   return (
     <div className="flex items-center justify-between mb-4 px-2 animate-fade-slide-in">
@@ -53,12 +54,16 @@ export default function SearchBar({
         <div className="w-[44px]" />
       )}
 
+      {title ? (
+        <h1 className="flex-grow py-3 text-center text-lg font-bold text-gray-800 dark:text-gray-100">{title}</h1>
+      ) : (
       <input
-        className="mx-2 p-3 border dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded text-center flex-grow transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:shadow-md"
+        className="min-w-0 mx-2 p-3 border dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 rounded text-center flex-grow transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:shadow-md"
         value={query}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
       />
+      )}
 
       {onEdit && (
         <button

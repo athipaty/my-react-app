@@ -35,7 +35,7 @@ export default function ImageWithLoader({
       {/* Error fallback */}
       {error && (
         <div className="absolute inset-0 flex items-center justify-center text-xs text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700">
-          Image unavailable
+          <span className="text-xl opacity-60" role="img" aria-label="No photo">🍽️</span>
         </div>
       )}
 

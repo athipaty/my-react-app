@@ -1,11 +1,7 @@
 import { useMemo, useState } from "react";
 import productSeed from "../productPrice";
+import { resolveProduct } from "../utils/costCalculator";
 import ImageWithLoader from "./ImageWithLoader";
-
-const seedIndex = productSeed.reduce((acc, p) => {
-  acc[p.name.toLowerCase().trim()] = p;
-  return acc;
-}, {});
 
 export default function PriceList({ names = [], overrides = {}, knownImages = {}, recipes = [], onEditItem, onOpenRecipe }) {
   const [query, setQuery] = useState("");
@@ -36,10 +32,10 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
     .map((name) => {
       const key = name.toLowerCase().trim();
       const override = overrides[key];
-      const seed = seedIndex[key];
-      const price = override?.price ?? seed?.price ?? 0;
-      const weightValue = override?.weight?.value ?? seed?.weight?.value ?? 0;
-      const weightUnit = override?.weight?.unit ?? seed?.weight?.unit ?? "g";
+      const product = resolveProduct(name, overrides) ?? override; // same price the recipe costs use
+      const price = product?.price ?? 0;
+      const weightValue = product?.weight?.value ?? 0;
+      const weightUnit = product?.weight?.unit ?? "g";
       const image = override?.image ?? knownImages[key] ?? "";
       const usedIn = recipesByIngredient.get(key) ?? [];
       return { name, price, weight: { value: weightValue, unit: weightUnit }, image, usedIn };
@@ -86,8 +82,8 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <span className="text-sm text-gray-700 dark:text-gray-200">{item.name}</span>
-                <p className="text-xs text-gray-400 dark:text-gray-500">
+                <span className="text-[15px] text-gray-800 dark:text-gray-200">{item.name}</span>
+                <p className="text-[13px] text-gray-600 dark:text-gray-400">
                   {item.weight.value > 0 ? `${item.weight.value} ${item.weight.unit} / pack` : "no package size set"}
                 </p>
                 {item.usedIn.length > 0 && (
@@ -101,7 +97,7 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
                           e.stopPropagation();
                           onOpenRecipe?.(r);
                         }}
-                        className="text-[10px] text-blue-600 dark:text-blue-400 underline px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
+                        className="text-xs text-blue-700 dark:text-blue-400 underline px-1.5 py-0.5 rounded bg-blue-50 dark:bg-blue-900/20 cursor-pointer"
                       >
                         {r.name}
                       </span>
@@ -111,13 +107,13 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
               </div>
             </button>
             <span
-              className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded-lg border border-dashed ${
+              className={`shrink-0 text-sm font-medium px-2.5 py-1 rounded-lg border border-dashed ${
                 item.price > 0
                   ? "border-green-300 dark:border-green-700 text-green-600 dark:text-green-400"
-                  : "border-gray-300 dark:border-gray-600 text-gray-400 dark:text-gray-500"
+                  : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400"
               }`}
             >
-              {item.price > 0 ? `฿${item.price}` : "— price"}
+              {item.price > 0 ? `$${item.price}` : "— price"}
             </span>
           </div>
         ))}

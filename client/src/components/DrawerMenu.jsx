@@ -38,6 +38,10 @@ export default function DrawerMenu({ open, onClose, currentView, onNavigate, the
           ))}
         </nav>
 
+        <p className="px-7 pb-3 text-xs text-gray-500 dark:text-gray-400">
+          Powered by <strong>TingTong</strong>
+        </p>
+
         {/* Theme toggle */}
         <div className="p-3 border-t dark:border-gray-700">
           <button

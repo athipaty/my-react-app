@@ -1,4 +1,5 @@
 import IngredientRow from "./IngredientRow";
+import { totalGrams } from "../utils/costCalculator";
 
 export default function RecipeDetail({
   recipe,
@@ -12,16 +13,14 @@ export default function RecipeDetail({
   onToggleActive,
   toggleDisabled,
   getPrice,
+  missingCosts = [],
   allRecipes = [],
   knownImages = {},
 }) {
   const hasIngredients = recipe.ingredients && recipe.ingredients.length > 0;
 
   const totalQty = hasIngredients
-    ? recipe.ingredients.reduce((sum, ing) => {
-        const v = Number(qtyInputs[ing.item]) || 0;
-        return sum + v;
-      }, 0)
+    ? totalGrams(recipe.ingredients.map((ing) => ({ ...ing, quantity: qtyInputs[ing.item] })))
     : 0;
 
   const totalPrice = hasIngredients
@@ -34,20 +33,27 @@ export default function RecipeDetail({
     <>
       <div className="flex items-center justify-center gap-3 mb-3 animate-fade-slide-in">
         <h2 className="text-2xl font-bold text-center dark:text-gray-100">{recipe.name}</h2>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 mb-3 px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm">
+        <div>
+          <p className="text-[13px] text-gray-600 dark:text-gray-400">
+            {missingCosts.length > 0 ? "Cost so far (prices missing)" : "Total cost"}
+          </p>
+          <p className="text-2xl font-bold text-green-700 dark:text-green-400">${totalPrice.toFixed(2)}</p>
+        </div>
         {onToggleActive && (
           <button
+            role="switch"
+            aria-checked={isActive}
             onClick={onToggleActive}
             disabled={toggleDisabled}
-            className={`disabled:opacity-50 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
-              isActive
-                ? "bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700"
-                : "bg-gray-100 text-gray-400 border-gray-300 dark:bg-gray-700 dark:text-gray-500 dark:border-gray-600"
-            }`}
+            className="flex items-center gap-2 py-2 text-sm font-semibold text-gray-700 dark:text-gray-200 disabled:opacity-50"
           >
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-            </svg>
-            {isActive ? "On Menu" : "Off Menu"}
+            On menu
+            <span className={`w-12 h-7 rounded-full p-1 transition-colors ${isActive ? "bg-green-600" : "bg-gray-400 dark:bg-gray-600"}`}>
+              <span className={`block w-5 h-5 rounded-full bg-white transition-transform ${isActive ? "translate-x-5" : ""}`} />
+            </span>
           </button>
         )}
       </div>
@@ -95,11 +101,17 @@ export default function RecipeDetail({
             <td className="border dark:border-gray-600 px-2 py-2">
               <div className="flex flex-col items-end gap-[2px]">
                 <span className="text-sm dark:text-gray-200">{totalQty.toLocaleString()} g</span>
-                <span className="text-[11px] text-green-700 dark:text-green-400">${totalPrice.toFixed(2)}</span>
+                <span className="text-[13px] text-green-700 dark:text-green-400">${totalPrice.toFixed(2)}</span>
               </div>
             </td>
           </tr>
         </table>
+      )}
+
+      {missingCosts.length > 0 && (
+        <p className="w-full max-w-3xl mt-2 px-3 py-2 rounded-lg text-[13px] text-amber-800 bg-amber-50 border border-amber-200 dark:text-amber-300 dark:bg-amber-900/20 dark:border-amber-800">
+          Cost is incomplete. No usable price for: {missingCosts.join(", ")}
+        </p>
       )}
 
       {recipe.method && (
@@ -108,7 +120,7 @@ export default function RecipeDetail({
           style={{ animationDelay: "0ms" }}
         >
           <h3 className="text-lg font-semibold mb-2 dark:text-gray-100">Method</h3>
-          <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">{recipe.method}</p>
+          <p className="text-base text-gray-800 dark:text-gray-200 whitespace-pre-line">{recipe.method}</p>
         </div>
       )}
     </>
