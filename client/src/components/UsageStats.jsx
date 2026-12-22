@@ -30,18 +30,18 @@ export default function UsageStats() {
         <span className="text-xs font-semibold text-green-700 dark:text-green-400 uppercase tracking-wide">App Usage</span>
         <button
           onClick={load}
-          className="text-xs text-gray-400 dark:text-gray-500 hover:text-green-600 dark:hover:text-green-400"
+          className="text-xs text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400"
         >
           ↻ Refresh
         </button>
       </div>
 
       {loading && (
-        <p className="text-center text-gray-400 dark:text-gray-500 text-sm py-16">Loading usage stats...</p>
+        <p className="text-center text-gray-600 dark:text-gray-400 text-sm py-16">Loading usage stats...</p>
       )}
 
       {!loading && error && (
-        <p className="text-center text-gray-400 dark:text-gray-500 text-sm py-16">Couldn't load usage stats.</p>
+        <p className="text-center text-gray-600 dark:text-gray-400 text-sm py-16">Couldn't load usage stats.</p>
       )}
 
       {!loading && !error && stats && (
@@ -58,7 +58,7 @@ export default function UsageStats() {
         </div>
       )}
 
-      <p className="text-center text-[11px] text-gray-400 dark:text-gray-500 mt-4">
+      <p className="text-center text-[11px] text-gray-600 dark:text-gray-400 mt-4">
         Counts one app open per device per day.
       </p>
     </div>

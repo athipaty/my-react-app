@@ -61,7 +61,7 @@ export default function RecipeDetail({
       {!hasIngredients ? (
         <div className="w-full max-w-3xl mt-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-8 flex flex-col items-center gap-2 animate-fade-slide-in">
           <span className="text-4xl">🥄</span>
-          <p className="text-gray-400 dark:text-gray-500 text-sm">No ingredients listed for this recipe.</p>
+          <p className="text-gray-600 dark:text-gray-400 text-sm">No ingredients listed for this recipe.</p>
         </div>
       ) : (
         <table
@@ -84,6 +84,7 @@ export default function RecipeDetail({
                   ingredient={ing}
                   value={qtyInputs[ing.item]}
                   unit={ing.unit}
+                  hasPrice={!missingCosts.includes(ing.item?.trim())}
                   price={getPrice(ing.item, Number(qtyInputs[ing.item]), ing.unit)}
                   onChange={(v) => onQtyChange(ing.item, v)}
                   onBlur={() => onQtyBlur(ing.item)}

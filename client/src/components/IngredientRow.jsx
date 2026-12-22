@@ -6,6 +6,7 @@ export default function IngredientRow({
   value,
   unit,
   price,
+  hasPrice = true,
   onChange,
   onBlur,
   onOpenRecipe,
@@ -64,7 +65,7 @@ export default function IngredientRow({
               price > 0 ? "text-green-700 dark:text-green-400" : "text-gray-600 dark:text-gray-400"
             }`}
           >
-            ${price.toFixed(2)}
+            {price > 0 || hasPrice ? `$${price.toFixed(2)}` : "no price"}
           </span>
         </div>
       </td>

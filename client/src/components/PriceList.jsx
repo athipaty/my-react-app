@@ -5,6 +5,7 @@ import ImageWithLoader from "./ImageWithLoader";
 
 export default function PriceList({ names = [], overrides = {}, knownImages = {}, recipes = [], onEditItem, onOpenRecipe }) {
   const [query, setQuery] = useState("");
+  const [missingOnly, setMissingOnly] = useState(false);
   const lcQuery = query.toLowerCase().trim();
 
   const allNames = useMemo(
@@ -27,7 +28,7 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
     return index;
   }, [recipes]);
 
-  const rows = allNames
+  const allRows = allNames
     .filter((n) => (lcQuery ? n.toLowerCase().includes(lcQuery) : true))
     .map((name) => {
       const key = name.toLowerCase().trim();
@@ -41,18 +42,44 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
       return { name, price, weight: { value: weightValue, unit: weightUnit }, image, usedIn };
     });
 
+  // water is free, and items that are recipes themselves get their cost from that recipe
+  const madeInHouse = new Set(["water", ...recipes.map((r) => r.name.toLowerCase().trim())]);
+  const isMissing = (row) => row.usedIn.length > 0 && !(row.price > 0) && !madeInHouse.has(row.name.toLowerCase().trim());
+  const missingCount = allRows.filter(isMissing).length;
+  const rows = missingOnly ? allRows.filter(isMissing) : allRows;
+
   return (
     <div className="animate-fade-slide-in">
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search ingredients..."
-        className="w-full mb-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-green-400"
+        className="w-full mb-3 border border-gray-200 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100 rounded-lg px-3 h-11 text-base focus:outline-none focus:ring-1 focus:ring-green-400"
       />
 
+      <div className="flex gap-2 mb-3">
+        {[
+          { value: false, label: "All" },
+          { value: true, label: `Needs price (${missingCount})` },
+        ].map((opt) => (
+          <button
+            key={opt.label}
+            onClick={() => setMissingOnly(opt.value)}
+            aria-pressed={missingOnly === opt.value}
+            className={`flex-1 h-11 rounded-lg text-sm font-semibold border ${
+              missingOnly === opt.value
+                ? "bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700"
+                : "bg-white text-gray-600 border-gray-300 dark:bg-gray-800 dark:text-gray-400 dark:border-gray-700"
+            }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
       {rows.length === 0 && (
-        <p className="text-center text-gray-400 dark:text-gray-500 text-sm py-16">
-          No ingredients found for "{query}"
+        <p className="text-center text-gray-600 dark:text-gray-400 text-sm py-16">
+          {query ? `No ingredients found for "${query}"` : "Every ingredient has a price."}
         </p>
       )}
 
@@ -113,7 +140,7 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
                   : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-400"
               }`}
             >
-              {item.price > 0 ? `$${item.price}` : "— price"}
+              {item.price > 0 ? `$${item.price}` : "Add price"}
             </span>
           </div>
         ))}
