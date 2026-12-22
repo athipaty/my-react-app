@@ -7,7 +7,7 @@ import ImageWithLoader from "../components/ImageWithLoader";
 import DrawerMenu from "../components/DrawerMenu";
 
 import { fmt, valid, strip0 } from "../utils/format";
-import { calculateIngredientPrice } from "../utils/priceResolver";
+import { createCostCalculator } from "../utils/costCalculator";
 import { fetchRecipes, seedRecipes, updateRecipe, createRecipe, fetchIngredients, saveIngredient, fetchMonthlyStock, seedMonthlyStock, saveMonthlyStockItem, fetchLocationStock, saveLocationStockItem, deleteLocationStockItem, reorderLocationStock, logVisit } from "../api";
 import useTheme from "../hooks/useTheme";
 import useOnlineStatus from "../hooks/useOnlineStatus";
@@ -379,6 +379,11 @@ export default function Sgo() {
     return ingredientOverrides;
   }, [ingredients]);
 
+  const costs = useMemo(
+    () => createCostCalculator({ recipes, overrides: ingredientOverrides }),
+    [recipes, ingredientOverrides]
+  );
+
   /* ---------------------- known ingredient images ---------------------- */
   const knownImages = useMemo(() => {
     const knownImages = {};
@@ -649,14 +654,8 @@ export default function Sgo() {
                 onToggleActive={() => toggleActive(selectedRecipe)}
                 allRecipes={recipes}
                 knownImages={knownImages}
-                getPrice={(item, qty, unit) =>
-                  calculateIngredientPrice({
-                    ingredientName: item,
-                    usedQty: Number(qty),
-                    usedUnit: unit,
-                    overrides: ingredientOverrides,
-                  })
-                }
+                getPrice={(item, qty, unit) => costs.costOfRow(selectedRecipe, item, qty, unit).cost}
+                missingCosts={costs.batchOf(selectedRecipe).missing}
               />
             )}
           </div>

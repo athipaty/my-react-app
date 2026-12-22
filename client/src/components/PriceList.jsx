@@ -1,11 +1,7 @@
 import { useMemo, useState } from "react";
 import productSeed from "../productPrice";
+import { resolveProduct } from "../utils/costCalculator";
 import ImageWithLoader from "./ImageWithLoader";
-
-const seedIndex = productSeed.reduce((acc, p) => {
-  acc[p.name.toLowerCase().trim()] = p;
-  return acc;
-}, {});
 
 export default function PriceList({ names = [], overrides = {}, knownImages = {}, recipes = [], onEditItem, onOpenRecipe }) {
   const [query, setQuery] = useState("");
@@ -36,10 +32,10 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
     .map((name) => {
       const key = name.toLowerCase().trim();
       const override = overrides[key];
-      const seed = seedIndex[key];
-      const price = override?.price ?? seed?.price ?? 0;
-      const weightValue = override?.weight?.value ?? seed?.weight?.value ?? 0;
-      const weightUnit = override?.weight?.unit ?? seed?.weight?.unit ?? "g";
+      const product = resolveProduct(name, overrides) ?? override; // same price the recipe costs use
+      const price = product?.price ?? 0;
+      const weightValue = product?.weight?.value ?? 0;
+      const weightUnit = product?.weight?.unit ?? "g";
       const image = override?.image ?? knownImages[key] ?? "";
       const usedIn = recipesByIngredient.get(key) ?? [];
       return { name, price, weight: { value: weightValue, unit: weightUnit }, image, usedIn };

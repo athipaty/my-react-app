@@ -1,4 +1,5 @@
 import IngredientRow from "./IngredientRow";
+import { totalGrams } from "../utils/costCalculator";
 
 export default function RecipeDetail({
   recipe,
@@ -12,16 +13,14 @@ export default function RecipeDetail({
   onToggleActive,
   toggleDisabled,
   getPrice,
+  missingCosts = [],
   allRecipes = [],
   knownImages = {},
 }) {
   const hasIngredients = recipe.ingredients && recipe.ingredients.length > 0;
 
   const totalQty = hasIngredients
-    ? recipe.ingredients.reduce((sum, ing) => {
-        const v = Number(qtyInputs[ing.item]) || 0;
-        return sum + v;
-      }, 0)
+    ? totalGrams(recipe.ingredients.map((ing) => ({ ...ing, quantity: qtyInputs[ing.item] })))
     : 0;
 
   const totalPrice = hasIngredients
@@ -100,6 +99,12 @@ export default function RecipeDetail({
             </td>
           </tr>
         </table>
+      )}
+
+      {missingCosts.length > 0 && (
+        <p className="w-full max-w-3xl mt-2 px-3 py-2 rounded-lg text-xs text-amber-800 bg-amber-50 border border-amber-200 dark:text-amber-300 dark:bg-amber-900/20 dark:border-amber-800">
+          Cost is incomplete. No usable price for: {missingCosts.join(", ")}
+        </p>
       )}
 
       {recipe.method && (
