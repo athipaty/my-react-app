@@ -120,7 +120,7 @@ export default function EditRecipeForm({ recipe, onSave, onCancel, knownImages =
           value={draft.name}
           onChange={(e) => updateField("name", e.target.value)}
           autoComplete="off"
-          className="flex-1 text-xl font-bold text-center border-b-2 border-green-400 bg-transparent dark:text-gray-100 outline-none"
+          className="flex-1 min-w-0 text-xl font-bold text-center border-b-2 border-green-400 bg-transparent dark:text-gray-100 outline-none"
         />
         <button
           onClick={handleSave}
