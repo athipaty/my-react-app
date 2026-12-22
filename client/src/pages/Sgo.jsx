@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import SearchBar from "../components/SearchBar";
 import RecipeDetail from "../components/RecipeDetail";
@@ -13,6 +13,7 @@ import useTheme from "../hooks/useTheme";
 import useOnlineStatus from "../hooks/useOnlineStatus";
 import monthlyStockSeed from "../monthlyStock";
 import { getQueue, enqueue, setQueue as persistQueue } from "../utils/offlineQueue";
+import { readSnapshot, writeSnapshot } from "../utils/snapshot";
 
 const EditRecipeForm = lazy(() => import("../components/EditRecipeForm"));
 const MonthlyStockList = lazy(() => import("../components/MonthlyStockList"));
@@ -24,13 +25,14 @@ const PriceList = lazy(() => import("../components/PriceList"));
 
 export default function Sgo() {
   const { theme, toggleTheme } = useTheme();
-  const [recipes, setRecipes] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [recipes, setRecipes] = useState(() => readSnapshot("recipes") ?? []);
+  const [loading, setLoading] = useState(recipes.length === 0);
+  // Saving sends the whole recipe, so editing waits until the on-device copy has
+  // been replaced by the server's — otherwise it could undo someone else's change.
+  const [recipesFresh, setRecipesFresh] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedRecipe, setSelectedRecipe] = useState(null);
   const [history, setHistory] = useState([]);
-  const [isLeaving, setIsLeaving] = useState(false);
-  const [isGridLeaving, setIsGridLeaving] = useState(false);
   const [multiplier, setMultiplier] = useState(1);
   const [qtyInputs, setQtyInputs] = useState({});
   const baseQty = useRef({});
@@ -40,7 +42,7 @@ export default function Sgo() {
   const [showDrawer, setShowDrawer] = useState(false);
   const [currentView, setCurrentView] = useState("recipes"); // "recipes" | "prices"
   const [recipeTab, setRecipeTab] = useState("sale"); // "sale" | "staff"
-  const [ingredients, setIngredients] = useState([]);
+  const [ingredients, setIngredients] = useState(() => readSnapshot("ingredients") ?? []);
   const [editingIngredient, setEditingIngredient] = useState(null);
   const [monthlyStock, setMonthlyStock] = useState([]);
   const [locationStock, setLocationStock] = useState([]);
@@ -50,6 +52,8 @@ export default function Sgo() {
 
   /* ---------------------- load recipes ---------------------- */
   useEffect(() => {
+    let cancelled = false;
+    let retry;
     async function load() {
       try {
         let data = await fetchRecipes();
@@ -58,21 +62,44 @@ export default function Sgo() {
           await seedRecipes(staticRecipes);
           data = await fetchRecipes();
         }
+        if (cancelled) return;
         setRecipes(data);
+        setRecipesFresh(true);
+        // Refresh the open recipe too, but only if it really changed: replacing
+        // it resets the quantity boxes.
+        setSelectedRecipe((open) => {
+          const latest = open && data.find((r) => r._id === open._id);
+          return latest && latest.updatedAt !== open.updatedAt ? latest : open;
+        });
       } catch {
+        if (cancelled) return;
         const { default: staticRecipes } = await import("../recipes");
-        setRecipes(staticRecipes);
+        if (cancelled) return;
+        setRecipes((prev) => (prev.length > 0 ? prev : staticRecipes));
+        retry = setTimeout(load, 20000);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
     load();
+    return () => {
+      cancelled = true;
+      clearTimeout(retry);
+    };
   }, []);
+
+  useEffect(() => {
+    if (recipesFresh) writeSnapshot("recipes", recipes);
+  }, [recipes, recipesFresh]);
 
   /* ---------------------- load ingredient overrides ---------------------- */
   useEffect(() => {
     fetchIngredients().then(setIngredients).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (ingredients.length > 0) writeSnapshot("ingredients", ingredients);
+  }, [ingredients]);
 
   /* ---------------------- load monthly stock order sheet ---------------------- */
   useEffect(() => {
@@ -147,59 +174,34 @@ export default function Sgo() {
   }, [pendingSyncCount]);
 
   /* ---------------------- navigation ---------------------- */
+  const pendingScroll = useRef(null);
+  useLayoutEffect(() => {
+    if (pendingScroll.current === null) return;
+    window.scrollTo(0, pendingScroll.current);
+    pendingScroll.current = null;
+  });
+
   const openRecipe = (recipe) => {
     if (!recipe) return;
     setEditMode(false);
-
-    if (selectedRecipe) {
-      setIsLeaving(true);
-      setTimeout(() => {
-        setIsLeaving(false);
-        setHistory((h) => [
-          ...h,
-          { recipe: selectedRecipe, query, scrollY: window.scrollY },
-        ]);
-        setSelectedRecipe(recipe);
-        setMultiplier(1);
-        setQuery("");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 250);
-    } else {
-      setIsGridLeaving(true);
-      setTimeout(() => {
-        setIsGridLeaving(false);
-        setHistory((h) => [
-          ...h,
-          { recipe: null, query, scrollY: window.scrollY },
-        ]);
-        setSelectedRecipe(recipe);
-        setMultiplier(1);
-        setQuery("");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }, 250);
-    }
+    setHistory((h) => [...h, { recipe: selectedRecipe, query, scrollY: window.scrollY }]);
+    setSelectedRecipe(recipe);
+    setMultiplier(1);
+    setQuery("");
+    pendingScroll.current = 0;
   };
 
   const goBack = () => {
     setEditMode(false);
-    setIsLeaving(true);
-    setTimeout(() => {
-      setIsLeaving(false);
-      if (history.length > 0) {
-        const prev = history[history.length - 1];
-        setHistory((h) => h.slice(0, -1));
-        setSelectedRecipe(prev.recipe);
-        setQuery(prev.query || "");
-        setMultiplier(1);
-        setTimeout(() => {
-          window.scrollTo({ top: prev.scrollY || 0, behavior: "smooth" });
-        }, 50);
-      } else {
-        setSelectedRecipe(null);
-        setMultiplier(1);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }, 250);
+    setMultiplier(1);
+    const prev = history[history.length - 1];
+    setHistory((h) => h.slice(0, -1));
+    // look the recipe up again — it may have been updated since it was left
+    setSelectedRecipe(
+      prev?.recipe ? recipes.find((r) => r._id === prev.recipe._id && r.name === prev.recipe.name) || prev.recipe : null
+    );
+    setQuery(prev?.query || "");
+    pendingScroll.current = prev?.scrollY || 0;
   };
 
   /* ---------------------- quantity logic ---------------------- */
@@ -358,65 +360,84 @@ export default function Sgo() {
   /* ---------------------- filtering ---------------------- */
   const lcQuery = query.toLowerCase().trim();
 
-  const visibleRecipes = [...recipes]
-    .filter((r) => (r.type || "sale") === recipeTab)
-    .filter((r) => (lcQuery ? r.name.toLowerCase().includes(lcQuery) : true))
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const visibleRecipes = useMemo(
+    () =>
+      recipes
+        .filter((r) => (r.type || "sale") === recipeTab)
+        .filter((r) => (lcQuery ? r.name.toLowerCase().includes(lcQuery) : true))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    [recipes, recipeTab, lcQuery]
+  );
 
   /* ---------------------- saved price/weight overrides, by ingredient name (for price calculation + Price List) ---------------------- */
-  const ingredientOverrides = {};
-  ingredients.forEach((ov) => {
-    const key = ov.name?.toLowerCase().trim();
-    if (key) ingredientOverrides[key] = ov;
-  });
+  const ingredientOverrides = useMemo(() => {
+    const ingredientOverrides = {};
+    ingredients.forEach((ov) => {
+      const key = ov.name?.toLowerCase().trim();
+      if (key) ingredientOverrides[key] = ov;
+    });
+    return ingredientOverrides;
+  }, [ingredients]);
 
   /* ---------------------- known ingredient images ---------------------- */
-  const knownImages = {};
-  ingredients.forEach((ov) => {
-    const key = ov.name?.toLowerCase().trim();
-    if (ov.image && key) knownImages[key] = ov.image;
-  });
-  recipes.forEach((r) => {
-    r.ingredients?.forEach((ing) => {
-      const key = ing.item?.toLowerCase().trim();
-      if (ing.image && key && !knownImages[key]) knownImages[key] = ing.image;
+  const knownImages = useMemo(() => {
+    const knownImages = {};
+    ingredients.forEach((ov) => {
+      const key = ov.name?.toLowerCase().trim();
+      if (ov.image && key) knownImages[key] = ov.image;
     });
-  });
+    recipes.forEach((r) => {
+      r.ingredients?.forEach((ing) => {
+        const key = ing.item?.toLowerCase().trim();
+        if (ing.image && key && !knownImages[key]) knownImages[key] = ing.image;
+      });
+    });
+    return knownImages;
+  }, [ingredients, recipes]);
 
   /* ---------------------- known ingredient names ---------------------- */
-  const knownNamesSeen = new Set();
-  const knownNames = [];
-  ingredients.forEach((ov) => {
-    const key = ov.name?.toLowerCase().trim();
-    if (key && !knownNamesSeen.has(key)) { knownNamesSeen.add(key); knownNames.push(ov.name); }
-  });
-  recipes.forEach((r) => {
-    r.ingredients?.forEach((ing) => {
-      const key = ing.item?.toLowerCase().trim();
-      if (key && !knownNamesSeen.has(key)) { knownNamesSeen.add(key); knownNames.push(ing.item); }
+  const knownNames = useMemo(() => {
+    const knownNamesSeen = new Set();
+    const knownNames = [];
+    ingredients.forEach((ov) => {
+      const key = ov.name?.toLowerCase().trim();
+      if (key && !knownNamesSeen.has(key)) { knownNamesSeen.add(key); knownNames.push(ov.name); }
     });
-  });
-  knownNames.sort((a, b) => a.localeCompare(b));
+    recipes.forEach((r) => {
+      r.ingredients?.forEach((ing) => {
+        const key = ing.item?.toLowerCase().trim();
+        if (key && !knownNamesSeen.has(key)) { knownNamesSeen.add(key); knownNames.push(ing.item); }
+      });
+    });
+    knownNames.sort((a, b) => a.localeCompare(b));
+    return knownNames;
+  }, [ingredients, recipes]);
 
   /* ---------------------- known monthly stock item names (for Count Stock add form) ---------------------- */
-  const monthlyStockNames = [];
-  const monthlyStockUnits = {};
-  monthlyStock.forEach((item) => {
-    if (!item.name) return;
-    monthlyStockNames.push(item.name);
-    const key = item.name.toLowerCase().trim();
-    if (item.unit && !monthlyStockUnits[key]) monthlyStockUnits[key] = item.unit;
-  });
-  monthlyStockNames.sort((a, b) => a.localeCompare(b));
+  const { monthlyStockNames, monthlyStockUnits } = useMemo(() => {
+    const monthlyStockNames = [];
+    const monthlyStockUnits = {};
+    monthlyStock.forEach((item) => {
+      if (!item.name) return;
+      monthlyStockNames.push(item.name);
+      const key = item.name.toLowerCase().trim();
+      if (item.unit && !monthlyStockUnits[key]) monthlyStockUnits[key] = item.unit;
+    });
+    monthlyStockNames.sort((a, b) => a.localeCompare(b));
+    return { monthlyStockNames, monthlyStockUnits };
+  }, [monthlyStock]);
 
   /* ---------------------- location counts, grouped by item name (for Monthly Stock display) ---------------------- */
-  const countedByName = {};
-  locationStock.forEach((item) => {
-    if (!item.name || !(item.qty > 0)) return;
-    const key = item.name.toLowerCase().trim();
-    if (!countedByName[key]) countedByName[key] = [];
-    countedByName[key].push({ location: item.location, qty: item.qty, unit: item.unit });
-  });
+  const countedByName = useMemo(() => {
+    const countedByName = {};
+    locationStock.forEach((item) => {
+      if (!item.name || !(item.qty > 0)) return;
+      const key = item.name.toLowerCase().trim();
+      if (!countedByName[key]) countedByName[key] = [];
+      countedByName[key].push({ location: item.location, qty: item.qty, unit: item.unit });
+    });
+    return countedByName;
+  }, [locationStock]);
 
   /* ---------------------- render ---------------------- */
   return (
@@ -439,7 +460,7 @@ export default function Sgo() {
             }
           }}
           onMenu={() => setShowDrawer(true)}
-          onEdit={currentView === "recipes" && selectedRecipe && !editMode && !addMode ? () => setEditMode(true) : undefined}
+          onEdit={currentView === "recipes" && selectedRecipe && recipesFresh && !editMode && !addMode ? () => setEditMode(true) : undefined}
           onAdd={currentView === "recipes" && !selectedRecipe && !addMode ? () => setAddMode(true) : undefined}
         />
 
@@ -550,11 +571,7 @@ export default function Sgo() {
         {/* Recipe grid */}
         {currentView === "recipes" && !selectedRecipe && !addMode && (
           <div
-            className={
-              isGridLeaving
-                ? "animate-slide-out-left"
-                : "animate-slide-in-right"
-            }
+            className="animate-slide-in-right"
           >
             {loading ? (
               <p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">
@@ -565,8 +582,8 @@ export default function Sgo() {
                 {visibleRecipes.map((recipe, i) => (
                   <div
                     key={recipe._id || recipe.name}
-                    className="grid-card-pop will-change-transform relative flex flex-col items-center bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md animate-fade-slide-in cursor-pointer"
-                    style={{ animationDelay: `${i * 40}ms` }}
+                    className="grid-card-pop relative flex flex-col items-center bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-md animate-fade-slide-in cursor-pointer"
+                    style={{ animationDelay: `${Math.min(i, 6) * 10}ms` }}
                     onClick={() => openRecipe(recipe)}
                   >
                     {recipe.image ? (
@@ -575,7 +592,7 @@ export default function Sgo() {
                         alt={recipe.name}
                         wrapperClass="w-full aspect-square"
                         imgClass="w-full h-full object-cover"
-                        loading="lazy"
+                        loading={i < 12 ? "eager" : "lazy"}
                         rounded="rounded-none"
                       />
                     ) : (
@@ -604,9 +621,8 @@ export default function Sgo() {
         {/* Recipe detail / edit */}
         {currentView === "recipes" && selectedRecipe && !addMode && (
           <div
-            className={
-              isLeaving ? "animate-slide-out-right" : "animate-slide-in-right"
-            }
+            key={selectedRecipe._id || selectedRecipe.name}
+            className="animate-slide-in-right"
           >
             {editMode ? (
               <Suspense fallback={<p className="text-center text-gray-400 dark:text-gray-500 text-sm mt-10">Loading...</p>}>
@@ -628,6 +644,7 @@ export default function Sgo() {
                 onOpenRecipe={openRecipe}
                 onImage={setFullImage}
                 onEdit={() => setEditMode(true)}
+                toggleDisabled={!recipesFresh}
                 isActive={!!selectedRecipe.active}
                 onToggleActive={() => toggleActive(selectedRecipe)}
                 allRecipes={recipes}

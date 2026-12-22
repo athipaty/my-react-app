@@ -10,7 +10,8 @@ export default function ImageWithLoader({
   rounded = "rounded",
 }) {
   const [loaded, setLoaded] = useState(false);
-  const [error, setError] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const error = failed || !src; // no src never fires load/error, so it would spin forever
 
   return (
     <div
@@ -43,13 +44,14 @@ export default function ImageWithLoader({
         <img
           src={src}
           alt={alt}
+          decoding="async"
           loading={loading}
           onLoad={() => setLoaded(true)}
-          onError={() => setError(true)}
+          onError={() => setFailed(true)}
           className={`
             ${imgClass}
             ${rounded}
-            transition-opacity duration-300
+            transition-opacity duration-150
             ${loaded ? "opacity-100" : "opacity-0"}
           `}
         />

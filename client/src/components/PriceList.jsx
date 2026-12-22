@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import productSeed from "../productPrice";
 import ImageWithLoader from "./ImageWithLoader";
 
@@ -11,9 +11,25 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
   const [query, setQuery] = useState("");
   const lcQuery = query.toLowerCase().trim();
 
-  const allNames = Array.from(
-    new Set([...names, ...productSeed.map((p) => p.name)])
-  ).sort((a, b) => a.localeCompare(b));
+  const allNames = useMemo(
+    () =>
+      Array.from(new Set([...names, ...productSeed.map((p) => p.name)])).sort((a, b) =>
+        a.localeCompare(b)
+      ),
+    [names]
+  );
+
+  const recipesByIngredient = useMemo(() => {
+    const index = new Map();
+    recipes.forEach((r) => {
+      const keys = new Set(r.ingredients?.map((ing) => ing.item?.toLowerCase().trim()));
+      keys.forEach((key) => {
+        if (!index.has(key)) index.set(key, []);
+        index.get(key).push(r);
+      });
+    });
+    return index;
+  }, [recipes]);
 
   const rows = allNames
     .filter((n) => (lcQuery ? n.toLowerCase().includes(lcQuery) : true))
@@ -25,9 +41,7 @@ export default function PriceList({ names = [], overrides = {}, knownImages = {}
       const weightValue = override?.weight?.value ?? seed?.weight?.value ?? 0;
       const weightUnit = override?.weight?.unit ?? seed?.weight?.unit ?? "g";
       const image = override?.image ?? knownImages[key] ?? "";
-      const usedIn = recipes.filter((r) =>
-        r.ingredients?.some((ing) => ing.item?.toLowerCase().trim() === key)
-      );
+      const usedIn = recipesByIngredient.get(key) ?? [];
       return { name, price, weight: { value: weightValue, unit: weightUnit }, image, usedIn };
     });
 

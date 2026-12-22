@@ -28,7 +28,7 @@ export default function IngredientRow({
           alt={ingredient.item}
           wrapperClass="w-12 h-12 cursor-pointer"
           imgClass="w-12 h-12 object-cover"
-          onClick={() => onImage(image)}
+          onClick={image ? () => onImage(image) : undefined}
         />
       </td>
 

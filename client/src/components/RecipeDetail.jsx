@@ -10,6 +10,7 @@ export default function RecipeDetail({
   onEdit,
   isActive,
   onToggleActive,
+  toggleDisabled,
   getPrice,
   allRecipes = [],
   knownImages = {},
@@ -36,7 +37,8 @@ export default function RecipeDetail({
         {onToggleActive && (
           <button
             onClick={onToggleActive}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
+            disabled={toggleDisabled}
+            className={`disabled:opacity-50 flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
               isActive
                 ? "bg-green-100 text-green-700 border-green-300 dark:bg-green-900/30 dark:text-green-400 dark:border-green-700"
                 : "bg-gray-100 text-gray-400 border-gray-300 dark:bg-gray-700 dark:text-gray-500 dark:border-gray-600"
@@ -58,7 +60,7 @@ export default function RecipeDetail({
       ) : (
         <table
           className="w-full max-w-3xl border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden shadow-sm bg-white dark:bg-gray-800 animate-fade-slide-in"
-          style={{ animationDelay: "60ms" }}
+          style={{ animationDelay: "0ms" }}
         >
           <thead>
             <tr className="bg-gray-200 dark:bg-gray-700 text-sm">
@@ -83,7 +85,7 @@ export default function RecipeDetail({
                   onImage={onImage}
                   allRecipes={allRecipes}
                   knownImages={knownImages}
-                  animationDelay={i * 30}
+                  animationDelay={Math.min(i, 6) * 10}
                 />
               ))}
           </tbody>
@@ -103,7 +105,7 @@ export default function RecipeDetail({
       {recipe.method && (
         <div
           className="w-full max-w-3xl mt-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm p-4 animate-fade-slide-in"
-          style={{ animationDelay: "120ms" }}
+          style={{ animationDelay: "0ms" }}
         >
           <h3 className="text-lg font-semibold mb-2 dark:text-gray-100">Method</h3>
           <p className="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-line">{recipe.method}</p>
